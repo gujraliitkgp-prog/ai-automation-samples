@@ -1,0 +1,9 @@
+[
+{"id":"L1","firstName":"Asha","email":"asha@example.com","topic":"the pricing demo","lastContact":"2026-12-10","followUpsSent":0},
+{"id":"L2","firstName":"Ben","email":"ben@example.com","topic":"onboarding help","lastContact":"2026-12-13","followUpsSent":0},
+{"id":"L3","firstName":"Chen","email":"not-an-email","topic":"the API","lastContact":"2026-12-01","followUpsSent":0},
+{"id":"L4","firstName":"Dee","email":"dee@example.com","topic":"a quote","lastContact":"2026-12-01","followUpsSent":0,"optOut":true},
+{"id":"L5","firstName":"Eli","email":"eli@example.com","topic":"the audit","lastContact":"2026-12-01","followUpsSent":1,"replied":true},
+{"id":"L6","firstName":"Fay","email":"fay@example.com","topic":"the workshop","lastContact":"2026-12-02","followUpsSent":1},
+{"id":"L7","firstName":"Gus","email":"gus@example.com","topic":"the trial","lastContact":"2026-11-20","followUpsSent":3}
+]

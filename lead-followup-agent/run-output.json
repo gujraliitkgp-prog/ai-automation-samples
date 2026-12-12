@@ -1,0 +1,42 @@
+{
+ "drafts": [
+  {
+   "id": "L1",
+   "to": "asha@example.com",
+   "status": "HELD_FOR_APPROVAL",
+   "step": 1,
+   "subject": "Following up: the pricing demo",
+   "body": "Hi Asha,\n\nThanks for your interest in the pricing demo. Do you want a short call this week?\n\nIf you do not want more messages, reply STOP and I will not write again.\n"
+  },
+  {
+   "id": "L6",
+   "to": "fay@example.com",
+   "status": "HELD_FOR_APPROVAL",
+   "step": 2,
+   "subject": "Re: the workshop",
+   "body": "Hi Fay,\n\nJust checking whether the workshop is still on your list.\n\nIf you do not want more messages, reply STOP and I will not write again.\n"
+  }
+ ],
+ "skipped": [
+  {
+   "id": "L2",
+   "reason": "not due until 2026-12-15"
+  },
+  {
+   "id": "L3",
+   "reason": "no valid email"
+  },
+  {
+   "id": "L4",
+   "reason": "opted out"
+  },
+  {
+   "id": "L5",
+   "reason": "already replied"
+  },
+  {
+   "id": "L7",
+   "reason": "sequence finished"
+  }
+ ]
+}

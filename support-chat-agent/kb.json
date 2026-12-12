@@ -1,0 +1,6 @@
+[
+{"id":"ship","keywords":["shipping","delivery","deliver","arrive","dispatch"],"answer":"Orders ship within 2 working days. Delivery takes 3-5 working days in India.","source":"Shop policy page, 'Shipping' (sample company: Chai Corner, invented)"},
+{"id":"return","keywords":["return","refund","money back","exchange"],"answer":"You can return unopened items within 7 days of delivery. Refunds go to the original payment method in 5-7 working days.","source":"Shop policy page, 'Returns'"},
+{"id":"hours","keywords":["hours","open","timing","closed","support time"],"answer":"Support is available Monday to Saturday, 10:00-18:00 IST.","source":"Contact page"},
+{"id":"track","keywords":["track","where is my order","status"],"answer":"Use the tracking link in your dispatch email. If you cannot find it, give me your order number and I will pass it to the team.","source":"Shipping FAQ"}
+]

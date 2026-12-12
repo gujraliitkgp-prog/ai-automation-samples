@@ -1,0 +1,112 @@
+{
+ "name": "Lead follow-up drafts (sample)",
+ "nodes": [
+  {
+   "name": "Daily 09:00",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "days",
+       "triggerAtHour": 9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Read leads (buyer's sheet)",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    220,
+    0
+   ],
+   "parameters": {
+    "operation": "read",
+    "documentId": "<BUYER SHEET ID>",
+    "sheetName": "Leads"
+   },
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "name": "<buyer's own credential>"
+    }
+   }
+  },
+  {
+   "name": "Plan follow-ups",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    440,
+    0
+   ],
+   "parameters": {
+    "jsCode": "// Follow-up scheduler: the same logic goes into the n8n \"Code\" node (see workflow.json).\n// Input: lead rows the buyer owns. Output: drafts (held for approval) + skipped list with the reason.\nfunction plan(leads, today) {\n  const out = [], skipped = [];\n  const day = 86400000;\n  for (const l of leads) {\n    if (!l.email || !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(l.email)) { skipped.push({id:l.id, reason:'no valid email'}); continue; }\n    if (l.optOut) { skipped.push({id:l.id, reason:'opted out'}); continue; }\n    if (l.replied) { skipped.push({id:l.id, reason:'already replied'}); continue; }\n    const steps = [2, 5, 10];\n    const sent = l.followUpsSent || 0;\n    if (sent >= steps.length) { skipped.push({id:l.id, reason:'sequence finished'}); continue; }\n    const due = new Date(new Date(l.lastContact).getTime() + steps[sent]*day);\n    if (due > new Date(today)) { skipped.push({id:l.id, reason:'not due until '+due.toISOString().slice(0,10)}); continue; }\n    out.push({ id:l.id, to:l.email, status:'HELD_FOR_APPROVAL', step:sent+1,\n      subject: sent===0 ? `Following up: ${l.topic}` : `Re: ${l.topic}`,\n      body: `Hi ${l.firstName},\\n\\n` + (sent===0 ? `Thanks for your interest in ${l.topic}. Do you want a short call this week?` : `Just checking whether ${l.topic} is still on your list.`) + `\\n\\nIf you do not want more messages, reply STOP and I will not write again.\\n` });\n  }\n  return { drafts: out, skipped };\n}\n\nconst leads=$input.all().map(i=>i.json);\nconst r=plan(leads,new Date().toISOString().slice(0,10));\nreturn r.drafts.map(d=>({json:d}));"
+   }
+  },
+  {
+   "name": "Save drafts for approval",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    660,
+    0
+   ],
+   "parameters": {
+    "operation": "append",
+    "documentId": "<BUYER SHEET ID>",
+    "sheetName": "Drafts"
+   },
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "name": "<buyer's own credential>"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Daily 09:00": {
+   "main": [
+    [
+     {
+      "node": "Read leads (buyer's sheet)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read leads (buyer's sheet)": {
+   "main": [
+    [
+     {
+      "node": "Plan follow-ups",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Plan follow-ups": {
+   "main": [
+    [
+     {
+      "node": "Save drafts for approval",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "errorWorkflow": "<ERROR ALERT WORKFLOW ID>"
+ }
+}

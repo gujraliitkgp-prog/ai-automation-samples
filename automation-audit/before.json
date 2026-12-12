@@ -1,0 +1,116 @@
+{
+ "name": "Order alerts (sample, constructed)",
+ "nodes": [
+  {
+   "name": "Webhook",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "path": "new-order",
+    "httpMethod": "POST"
+   }
+  },
+  {
+   "name": "Format order",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3,
+   "position": [
+    200,
+    0
+   ],
+   "parameters": {
+    "values": {
+     "string": [
+      {
+       "name": "msg",
+       "value": "New order {{$json.body.id}}"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Send to Slack",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4,
+   "position": [
+    400,
+    0
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://hooks.example.com/services/T000/B000/xxxx",
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "Bearer EXAMPLEtoken1234567890abcd"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Add to sheet",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    600,
+    0
+   ],
+   "parameters": {
+    "operation": "append"
+   }
+  },
+  {
+   "name": "Old test branch",
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
+   "position": [
+    400,
+    200
+   ],
+   "parameters": {}
+  }
+ ],
+ "connections": {
+  "Webhook": {
+   "main": [
+    [
+     {
+      "node": "Format order",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Format order": {
+   "main": [
+    [
+     {
+      "node": "Send to Slack",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Send to Slack": {
+   "main": [
+    [
+     {
+      "node": "Add to sheets",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {}
+}

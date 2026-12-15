@@ -5,6 +5,8 @@ Usage: python3 -I check_n8n.py [--error-workflow-at-setup] file.json
 (an error workflow is an id inside the buyer's own n8n, so a shared export cannot carry a real one)."""
 import json, re, sys
 args = [a for a in sys.argv[1:] if not a.startswith('--')]; at_setup = '--error-workflow-at-setup' in sys.argv[1:]
+unknown = [a for a in sys.argv[1:] if a.startswith('--') and a != '--error-workflow-at-setup']
+if len(args) != 1 or unknown: sys.exit(print(__doc__.strip()) or 2)
 w = json.load(open(args[0])); issues = []; setup = []
 nodes = w.get('nodes', []); names = [n['name'] for n in nodes]
 for n in set(names):

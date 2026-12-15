@@ -57,7 +57,7 @@
       "maxTries": 3,
       "waitBetweenTries": 2000,
       "onError": "stopWorkflow",
-      "notes": "Slack URL lives in n8n (never in a shared file). Retries 3 times, then stops the run so it shows as failed; it never writes a row for an order that was not posted."
+      "notes": "Slack URL lives in n8n (never in a shared file). Tries 3 times in all (2 retries), then stops the run so it shows as failed; it never writes a row for an order that was not posted."
     },
     {
       "name": "Prepare row",

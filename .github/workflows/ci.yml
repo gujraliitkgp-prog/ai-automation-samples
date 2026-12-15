@@ -11,11 +11,11 @@ jobs:
         with: { python-version: '3.12' }
       - name: Lead follow-up agent (logic)
         run: node lead-followup-agent/test.js
-      - name: Lead follow-up agent (n8n export passes the static check)
-        run: python3 automation-audit/check_n8n.py lead-followup-agent/workflow.json
+      - name: Lead follow-up agent (n8n export passes the static check; error workflow is a setup step)
+        run: python3 automation-audit/check_n8n.py --error-workflow-at-setup lead-followup-agent/workflow.json
       - name: Support chat agent (12 behaviour tests)
         run: cd support-chat-agent && python3 test.py
       - name: Automation audit finds the 6 seeded faults
         run: cd automation-audit && ! python3 check_n8n.py before.json
-      - name: Automation audit, fixed workflow is clean
-        run: cd automation-audit && python3 check_n8n.py after.json
+      - name: Automation audit, fixed workflow is clean (error workflow is a setup step)
+        run: cd automation-audit && python3 check_n8n.py --error-workflow-at-setup after.json

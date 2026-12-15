@@ -1,110 +1,172 @@
 {
- "name": "Order alerts (sample, constructed)",
- "nodes": [
-  {
-   "name": "Webhook",
-   "type": "n8n-nodes-base.webhook",
-   "typeVersion": 2,
-   "position": [
-    0,
-    0
-   ],
-   "parameters": {
-    "path": "new-order",
-    "httpMethod": "POST"
-   }
-  },
-  {
-   "name": "Format order",
-   "type": "n8n-nodes-base.set",
-   "typeVersion": 3,
-   "position": [
-    200,
-    0
-   ],
-   "parameters": {
-    "values": {
-     "string": [
-      {
-       "name": "msg",
-       "value": "New order {{$json.body.id}}"
+  "name": "Order alerts (sample, constructed)",
+  "nodes": [
+    {
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "path": "new-order",
+        "httpMethod": "POST"
+      },
+      "webhookId": "a1b2c3d4-0000-4000-8000-5e0000000001"
+    },
+    {
+      "name": "Format order",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        200,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "msg",
+              "type": "string",
+              "value": "=New order {{ $json.body.id }}"
+            }
+          ]
+        },
+        "options": {}
       }
-     ]
-    }
-   }
-  },
-  {
-   "name": "Send to Slack",
-   "type": "n8n-nodes-base.httpRequest",
-   "typeVersion": 4,
-   "position": [
-    400,
-    0
-   ],
-   "parameters": {
-    "method": "POST",
-    "url": "https://hooks.example.com/services/T000/B000/xxxx",
-    "headerParameters": {
-     "parameters": [
-      {
-       "name": "Authorization",
-       "value": "={{$credentials.slackToken}}"
+    },
+    {
+      "name": "Send to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        400,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "<SLACK INCOMING WEBHOOK URL (paste in n8n, never in a shared file)>",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.msg }) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "stopWorkflow",
+      "notes": "Slack URL lives in n8n (never in a shared file). Retries 3 times, then stops the run so it shows as failed; it never writes a row for an order that was not posted."
+    },
+    {
+      "name": "Prepare row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        600,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "order_id",
+              "type": "string",
+              "value": "={{ $('Webhook').item.json.body.id }}"
+            },
+            {
+              "id": "r2",
+              "name": "message",
+              "type": "string",
+              "value": "={{ $('Format order').item.json.msg }}"
+            }
+          ]
+        },
+        "options": {}
       }
-     ]
+    },
+    {
+      "name": "Add to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        800,
+        0
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "<BUYER SHEET ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Orders",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "<buyer's own credential>"
+        }
+      }
     }
-   },
-   "onError": "continueErrorOutput",
-   "notes": "Token moved to the n8n credential store."
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Format order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format order": {
+      "main": [
+        [
+          {
+            "node": "Send to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to Slack": {
+      "main": [
+        [
+          {
+            "node": "Prepare row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare row": {
+      "main": [
+        [
+          {
+            "node": "Add to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  {
-   "name": "Add to sheet",
-   "type": "n8n-nodes-base.googleSheets",
-   "typeVersion": 4.5,
-   "position": [
-    600,
-    0
-   ],
-   "parameters": {
-    "operation": "append"
-   }
-  }
- ],
- "connections": {
-  "Webhook": {
-   "main": [
-    [
-     {
-      "node": "Format order",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Format order": {
-   "main": [
-    [
-     {
-      "node": "Send to Slack",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Send to Slack": {
-   "main": [
-    [
-     {
-      "node": "Add to sheet",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  }
- },
- "settings": {
-  "errorWorkflow": "<ERROR ALERT WORKFLOW ID>"
- }
+  "settings": {}
 }
